@@ -17,6 +17,17 @@ BUILD
   unpacked to ~/.cache/GhostReader/fonts/ (recreated automatically if you delete it).
   If Noto Serif is installed on your system it is used as the body font; otherwise DejaVu Serif.
 
+32-BIT (x86) BUILD
+  make M32=1             builds a 32-bit program (objects go to build32/).  Install it with
+                         sudo make install M32=1  (install only copies, so this is the same as plain install
+                         once ./GhostReader exists).  Run 'make clean' before switching between 32 and 64 bit.
+  Needs the 32-bit toolchain and GTK libraries.  Easiest and most reliable: build on a 32-bit (i386)
+  Linux - there plain 'make' already gives a 32-bit program.  On a 64-bit Debian/Ubuntu:
+    sudo dpkg --add-architecture i386 && sudo apt update
+    sudo apt install gcc-multilib g++-multilib libgtk-3-dev:i386 libfontconfig1-dev:i386
+  (some systems refuse to have the amd64 and i386 -dev packages at once; then use a 32-bit system.)
+  Check the result with:   file GhostReader     ("ELF 32-bit ... Intel 80386")
+
 INSTALL / UNINSTALL / CLEAN
   make                  just builds ./GhostReader (touches nothing else; run it from here)
   sudo make install     installs for everyone under /usr/local: the program (/usr/local/bin/GhostReader),

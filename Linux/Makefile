@@ -7,6 +7,7 @@
 # Then run:   make        ->  ./GhostReader
 #
 #   make                    JUST builds ./GhostReader - touches nothing else.
+#   make M32=1              same, but a 32-bit (x86) program (then: sudo make install M32=1).
 #   sudo make install       installs for everyone: program, icon and menu entry under /usr/local
 #                           (or: make install PREFIX=$HOME/.local, no sudo), and puts a launcher with
 #                           the icon on the Desktop of the user who ran it.
@@ -25,11 +26,21 @@ BIN     ?= $(CURDIR)/GhostReader
 CMARK    = third_party/cmark-gfm
 OBJDIR   = build
 
+# 32-bit (x86) build instead of 64-bit:   make M32=1      (see README.txt for the 32-bit packages)
+ifeq ($(M32),1)
+ARCH     = -m32
+OBJDIR   = build32
+PKGCONF  = PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig pkg-config
+else
+ARCH     =
+PKGCONF  = pkg-config
+endif
+
 PKGS     = gtk+-3.0 fontconfig
-CFLAGS   = -O2 -std=gnu99 -w -I$(CMARK)
-CXXFLAGS = -g -O2 -std=c++17 -Wall -Wextra -Isrc -I$(CMARK) $(shell pkg-config --cflags $(PKGS))
-LDFLAGS  = -rdynamic
-LIBS     = $(shell pkg-config --libs $(PKGS)) -lm
+CFLAGS   = $(ARCH) -O2 -std=gnu99 -w -I$(CMARK)
+CXXFLAGS = $(ARCH) -g -O2 -std=c++17 -Wall -Wextra -Isrc -I$(CMARK) $(shell $(PKGCONF) --cflags $(PKGS))
+LDFLAGS  = $(ARCH) -rdynamic
+LIBS     = $(shell $(PKGCONF) --libs $(PKGS)) -lm
 
 CMARK_SRCS = $(wildcard $(CMARK)/*.c)
 CMARK_OBJS = $(patsubst $(CMARK)/%.c,$(OBJDIR)/cmark/%.o,$(CMARK_SRCS))
@@ -122,7 +133,7 @@ uninstall-system:
 
 # ---- clean: the build AND everything GhostReader ever put on this computer ------------------------
 clean: uninstall
-	rm -rf $(OBJDIR) GhostReader
+	rm -rf build build32 GhostReader
 	rm -rf "$(USR_CONF)" "$(USR_CACHE)"
 	@echo "Clean: build files, installed files, launchers, saved settings and font cache are gone."
 
