@@ -2,9 +2,19 @@
 
 1 ICON "res/app.ico"
 
+// Fonts built into the program (see loadBundledFonts in main_win.cpp).
+101 RCDATA "fonts/DejaVuSerif.ttf"
+102 RCDATA "fonts/DejaVuSerif-Bold.ttf"
+103 RCDATA "fonts/DejaVuSerif-Italic.ttf"
+104 RCDATA "fonts/DejaVuSerif-BoldItalic.ttf"
+105 RCDATA "fonts/DejaVuSansMono.ttf"
+106 RCDATA "fonts/DejaVuSansMono-Bold.ttf"
+107 RCDATA "fonts/DejaVuSansMono-Oblique.ttf"
+108 RCDATA "fonts/DejaVuSansMono-BoldOblique.ttf"
+
 1 VERSIONINFO
-FILEVERSION 0,3,0,0
-PRODUCTVERSION 0,3,0,0
+FILEVERSION 0,4,0,0
+PRODUCTVERSION 0,4,0,0
 FILEOS 0x4L
 FILETYPE 0x1L
 BEGIN
@@ -14,12 +24,12 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "Sparc343"
       VALUE "FileDescription", "GhostReader - Markdown viewer"
-      VALUE "FileVersion", "0.3.0"
+      VALUE "FileVersion", "0.4.0"
       VALUE "InternalName", "GhostReader"
       VALUE "LegalCopyright", "\251 2026 Sparc343"
       VALUE "OriginalFilename", "GhostReader.exe"
       VALUE "ProductName", "GhostReader"
-      VALUE "ProductVersion", "0.3.0"
+      VALUE "ProductVersion", "0.4.0"
     END
   END
   BLOCK "VarFileInfo"

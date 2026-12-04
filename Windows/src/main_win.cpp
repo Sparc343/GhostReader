@@ -382,6 +382,22 @@ static std::wstring pickFace(const std::wstring &wanted, const wchar_t *const *c
 
 static const wchar_t *kRegKey = L"Software\\GhostReader";
 
+// DejaVu Serif and DejaVu Sans Mono are built into the exe (resources 101-108).  They are
+// registered for this program only (nothing is installed on the computer), so the page looks
+// the same here as in the Linux version, which embeds the same files.
+static void loadBundledFonts() {
+    for (int id = 101; id <= 108; id++) {
+        HRSRC r = FindResourceW(NULL, MAKEINTRESOURCEW(id), RT_RCDATA);
+        if (!r) continue;
+        HGLOBAL h = LoadResource(NULL, r);
+        DWORD size = SizeofResource(NULL, r);
+        void *data = h ? LockResource(h) : NULL;
+        if (!data || size == 0) continue;
+        DWORD count = 0;
+        AddFontMemResourceEx(data, size, NULL, &count);
+    }
+}
+
 // Names used in the registry (no spaces) and in the Settings window.
 static const wchar_t *kColorKeys[NCOLORS] = {L"Background", L"Text",       L"Headings",    L"Links",  L"Code",
                                              L"BlockQuotes", L"TableLines", L"TableStripes", L"Rules", L"Selection"};
@@ -1178,7 +1194,7 @@ static void applyPrefs(bool redraw) {
     g.narrowWidthPx = p.narrowWidth;
     g.fontPt = p.bodyPt;
     g.codePt = p.codePt;
-    static const wchar_t *bodyCandidates[] = {L"Noto Serif", L"Cambria", L"Georgia", L"Times New Roman", NULL};
+    static const wchar_t *bodyCandidates[] = {L"Noto Serif", L"DejaVu Serif", L"Cambria", L"Georgia", L"Times New Roman", NULL};
     static const wchar_t *monoCandidates[] = {L"DejaVu Sans Mono", L"Consolas", L"Lucida Console", L"Courier New", NULL};
     g.bodyFace = pickFace(p.bodyFace, bodyCandidates);
     g.monoFace = pickFace(p.codeFace, monoCandidates);
@@ -1881,10 +1897,11 @@ static void onKeyDown(WPARAM vk) {
 
 static void showAbout() {
     MessageBoxW(g.hwnd,
-                L"GhostReader  0.3.0\n"
+                L"GhostReader  0.4.0\n"
                 L"A read-only Markdown viewer, inspired by KDE GhostWriter.\n\n"
                 L"\u00A9 2026 Sparc343\n\n"
-                L"Markdown parsing: cmark-gfm (BSD-2-Clause).\n\n"
+                L"Markdown parsing: cmark-gfm (BSD-2-Clause).\n"
+                L"Built-in fonts: DejaVu (free license).\n\n"
                 L"Settings are stored in the registry:\n"
                 L"HKEY_CURRENT_USER\\Software\\GhostReader\n"
                 L"(Settings > Preferences, or Ctrl+,)",
@@ -2109,6 +2126,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE, LPSTR, int show) {
     ReleaseDC(NULL, sdc);
     if (g.dpi < 72) g.dpi = 96;
 
+    loadBundledFonts();
     loadPrefs();
     g.meas.init();
     applyPrefs(false);

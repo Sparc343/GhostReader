@@ -29,7 +29,7 @@ $(OBJDIR)/cmark/%.o: $(CMARK)/%.c | $(OBJDIR)/cmark
 $(OBJDIR)/%.o: src/%.cpp src/layout.h | $(OBJDIR)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-$(OBJDIR)/app_res.o: res/app.rc res/app.ico | $(OBJDIR)
+$(OBJDIR)/app_res.o: res/app.rc res/app.ico fonts/*.ttf | $(OBJDIR)
 	$(WINDRES) -O coff -i res/app.rc -o $@
 
 $(OBJDIR) $(OBJDIR)/cmark:
