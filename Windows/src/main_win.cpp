@@ -1897,7 +1897,7 @@ static void onKeyDown(WPARAM vk) {
 
 static void showAbout() {
     MessageBoxW(g.hwnd,
-                L"GhostReader  0.4.0\n"
+                L"GhostReader  0.5.0\n"
                 L"A read-only Markdown viewer, inspired by KDE GhostWriter.\n\n"
                 L"\u00A9 2026 Sparc343\n\n"
                 L"Markdown parsing: cmark-gfm (BSD-2-Clause).\n"

@@ -1,22 +1,21 @@
-# Makefile for GhostReader on Linux (GTK 3 + Cairo).
+# Makefile for GhostReader on Linux - NO libraries needed, not even to run it.
 #
-# Needs: g++, make, pkg-config and the GTK 3 development files, e.g.
-#   Debian/Ubuntu/Mint:  sudo apt install build-essential pkg-config libgtk-3-dev
-#   Fedora:              sudo dnf install gcc-c++ make pkgconf-pkg-config gtk3-devel
-#   Arch:                sudo pacman -S base-devel pkgconf gtk3
-# Then run:   make        ->  ./GhostReader
+# GhostReader talks to the X server directly, draws everything itself and is linked statically,
+# so the program is ONE file that runs on any Linux with an X server (or XWayland).
+# To build you only need:  g++, gcc and make   (Debian/Ubuntu:  sudo apt install build-essential)
 #
 #   make                    JUST builds ./GhostReader - touches nothing else.
-#   make M32=1              same, but a 32-bit (x86) program (then: sudo make install M32=1).
+#   make M32=1              same, but a 32-bit (x86) program (needs gcc-multilib and g++-multilib).
 #   sudo make install       installs for everyone: program, icon and menu entry under /usr/local
 #                           (or: make install PREFIX=$HOME/.local, no sudo), and puts a launcher with
 #                           the icon on the Desktop of the user who ran it.
 #   sudo make uninstall     undoes 'install'.
 #   sudo make clean         removes EVERYTHING: the build, everything 'install' / 'desktop-entry'
-#                           put anywhere, plus GhostReader's saved settings and its font cache.
+#                           put anywhere, plus GhostReader's saved settings.
 #   make desktop-entry      manual step only: launcher for a program that is NOT installed
 #                           (default: the ./GhostReader here; or BIN=/path/GhostReader).
 #                           No root needed.  'make install' already does this for the installed copy.
+#   make check              prints what kind of file ./GhostReader is (it must be "statically linked").
 
 CC       = gcc
 CXX      = g++
@@ -26,25 +25,24 @@ BIN     ?= $(CURDIR)/GhostReader
 CMARK    = third_party/cmark-gfm
 OBJDIR   = build
 
-# 32-bit (x86) build instead of 64-bit:   make M32=1      (see README.txt for the 32-bit packages)
+# 32-bit (x86) build instead of 64-bit:   make M32=1
 ifeq ($(M32),1)
 ARCH     = -m32
 OBJDIR   = build32
-PKGCONF  = PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig pkg-config
 else
 ARCH     =
-PKGCONF  = pkg-config
 endif
 
-PKGS     = gtk+-3.0 fontconfig
 CFLAGS   = $(ARCH) -O2 -std=gnu99 -w -I$(CMARK)
-CXXFLAGS = $(ARCH) -g -O2 -std=c++17 -Wall -Wextra -Isrc -I$(CMARK) $(shell $(PKGCONF) --cflags $(PKGS))
-LDFLAGS  = $(ARCH) -rdynamic
-LIBS     = $(shell $(PKGCONF) --libs $(PKGS)) -lm
+CXXFLAGS = $(ARCH) -O2 -std=c++17 -Wall -Wextra -Isrc -I$(CMARK)
+LDFLAGS  = $(ARCH) -static -static-libstdc++ -static-libgcc
+LIBS     = -lm
 
 CMARK_SRCS = $(wildcard $(CMARK)/*.c)
 CMARK_OBJS = $(patsubst $(CMARK)/%.c,$(OBJDIR)/cmark/%.o,$(CMARK_SRCS))
-APP_OBJS   = $(OBJDIR)/layout.o $(OBJDIR)/cairo_render.o $(OBJDIR)/embedded_fonts.o $(OBJDIR)/embedded_icon.o $(OBJDIR)/main_gtk.o
+APP_NAMES  = layout ttf imgdecode soft_text soft_render x11 ui embedded_fonts embedded_icon main_x11
+APP_OBJS   = $(patsubst %,$(OBJDIR)/%.o,$(APP_NAMES))
+HEADERS    = $(wildcard src/*.h)
 
 all: GhostReader
 
@@ -60,8 +58,11 @@ $(OBJDIR)/embedded_fonts.o: src/embedded_fonts.cpp src/embedded_fonts.h fonts/*.
 $(OBJDIR)/embedded_icon.o: src/embedded_icon.cpp src/embedded_icon.h res/GhostReader.png | $(OBJDIR)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-$(OBJDIR)/%.o: src/%.cpp src/layout.h src/cairo_render.h | $(OBJDIR)
+$(OBJDIR)/%.o: src/%.cpp $(HEADERS) | $(OBJDIR)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+check: GhostReader
+	@file GhostReader; echo "---"; ldd GhostReader 2>&1 || true
 
 $(OBJDIR) $(OBJDIR)/cmark:
 	mkdir -p $@
@@ -135,6 +136,6 @@ uninstall-system:
 clean: uninstall
 	rm -rf build build32 GhostReader
 	rm -rf "$(USR_CONF)" "$(USR_CACHE)"
-	@echo "Clean: build files, installed files, launchers, saved settings and font cache are gone."
+	@echo "Clean: build files, installed files, launchers, saved settings are gone."
 
-.PHONY: all install desktop-entry uninstall uninstall-user uninstall-system clean
+.PHONY: all check install desktop-entry uninstall uninstall-user uninstall-system clean

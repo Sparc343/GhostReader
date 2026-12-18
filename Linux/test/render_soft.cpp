@@ -1,15 +1,14 @@
-// Developer test: lay out a Markdown file and paint it to a PNG with the real Cairo code.
-//   render_cairo in.md out.png [width] [dark|light]
+// Developer test: lay out a Markdown file and paint it to an image with the real software renderer.
+//   render_soft in.md out.ppm [width] [dark|light]
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <sstream>
 
-#include "cairo_render.h"
-#include "embedded_fonts.h"
 #include "cmark-gfm-core-extensions.h"
 #include "cmark-gfm.h"
+#include "soft_render.h"
 
 using namespace mdr;
 
@@ -21,7 +20,6 @@ int main(int argc, char **argv) {
     std::stringstream ss;
     ss << f.rdbuf();
     std::string src = ss.str();
-
     cmark_gfm_core_extensions_ensure_registered();
     cmark_parser *p = cmark_parser_new(CMARK_OPT_DEFAULT | CMARK_OPT_VALIDATE_UTF8);
     const char *names[] = {"table", "strikethrough", "autolink", "tasklist"};
@@ -33,9 +31,8 @@ int main(int argc, char **argv) {
     cmark_node *doc = cmark_parser_finish(p);
     cmark_parser_free(p);
 
-    installEmbeddedFonts();
-    CairoMeasurer meas;
-    meas.setFaces("DejaVu Serif", "DejaVu Sans Mono");
+    SoftMeasurer meas;
+    meas.setFamilies("DejaVu Serif", "DejaVu Sans Mono");
     Theme th = dark ? Theme::dark() : Theme::light();
     Options opt;
     opt.bodyPx = opt.codePx = 16;
@@ -46,17 +43,23 @@ int main(int argc, char **argv) {
     Layout L;
     buildLayout(L, doc, meas, th, opt, W);
     int H = std::min(L.contentH, 4000);
-    cairo_surface_t *s = cairo_image_surface_create(CAIRO_FORMAT_RGB24, W, H);
-    cairo_t *cr = cairo_create(s);
+    Canvas c;
+    c.resize(W, H);
     PaintState st;
     st.layout = &L;
     st.meas = &meas;
     st.theme = &th;
     st.dark = dark;
-    paintPage(cr, W, H, st, ImageDrawFn());
-    cairo_surface_write_to_png(s, argv[2]);
+    paintPage(c, W, H, st, ImageDrawFn());
+    FILE *o = fopen(argv[2], "wb");
+    fprintf(o, "P6\n%d %d\n255\n", W, H);
+    for (int i = 0; i < W * H; i++) {
+        unsigned v = c.px[(size_t)i];
+        fputc((v >> 16) & 255, o);
+        fputc((v >> 8) & 255, o);
+        fputc(v & 255, o);
+    }
+    fclose(o);
     printf("content %d x %d, items %zu\n", L.contentW, L.contentH, L.items.size());
-    cairo_destroy(cr);
-    cairo_surface_destroy(s);
     return 0;
 }

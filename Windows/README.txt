@@ -1,5 +1,5 @@
-GhostReader
-===========
+GhostReader  -  version 0.5.0
+===========================
 A read-only viewer for .md files that is inspired by KDE GhostWriter and looks like its preview pane.
 No Qt, no Internet Explorer, no DLLs: one static .exe.
 

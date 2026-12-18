@@ -1,7 +1,13 @@
-// embedded_fonts.h - DejaVu Serif / DejaVu Sans Mono, built into the program itself.
+// embedded_fonts.h - the DejaVu fonts that are built into the program file.
 #pragma once
 
-// Makes the built-in fonts available to Cairo/fontconfig for this program only.
-// The font data lives inside the executable; fontconfig needs real files, so on first run they
-// are written to  ~/.cache/GhostReader/fonts/  (re-created automatically if deleted).
-void installEmbeddedFonts();
+#include <cstddef>
+
+struct EmbeddedFont {
+    const char *file;  // original file name, for information
+    const unsigned char *data;
+    size_t size;
+};
+
+// Returns the table of built-in fonts (valid for the life of the program).
+const EmbeddedFont *embeddedFonts(size_t *count);
